@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "source_repository": "RNF-SI/cicada-catalogue-modules",
+  "allowed_registries": [
+    "ghcr.io/rnf-si/"
+  ],
+  "categories": [
+    {
+      "id": "reglementation",
+      "label": "Réglementation"
+    },
+    {
+      "id": "cartographie",
+      "label": "Cartographie & SIG"
+    },
+    {
+      "id": "suivi",
+      "label": "Suivi & protocoles"
+    },
+    {
+      "id": "referentiels",
+      "label": "Référentiels & données"
+    },
+    {
+      "id": "outils",
+      "label": "Outils transverses"
+    }
+  ],
+  "modules": [
+    {
+      "repository": "RNF-SI/cicada-module-zonage-reglementaire",
+      "official": true,
+      "category": "reglementation",
+      "maintainer": "Réserves Naturelles de France (RNF-SI)",
+      "license": "GPL-3.0",
+      "min_cicada_version": "0.1.0",
+      "highlights": [
+        "Standard ZPF / LIFE Biodiv'France (textes, zones géographiques et dispositions réglementaires)",
+        "Stockage PostgreSQL / PostGIS cloisonné et pièces jointes sur volume persistant dédié",
+        "Consultation ouverte et édition contrôlée par rôles réglementaires (OG / site) via CICADA"
+      ]
+    }
+  ]
+}

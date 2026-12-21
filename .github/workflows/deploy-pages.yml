@@ -1,0 +1,73 @@
+name: Générer et déployer le catalogue (GitHub Pages)
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  schedule:
+    # Synchronisation quotidienne à 05:00 UTC pour capter les nouvelles releases
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+  repository_dispatch:
+    types: [module-released]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Tests et génération du catalogue
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Configurer Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Exécuter les tests unitaires
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Générer site/catalog.json depuis les dépôts GitHub
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 scripts/build_catalog.py --registry registry.json --output site/catalog.json
+          python3 -m json.tool site/catalog.json > /dev/null
+
+      - name: Vérifier la syntaxe JavaScript
+        run: node --check site/js/app.js
+
+      - name: Configurer GitHub Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v5
+
+      - name: Publier l'artefact GitHub Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./site
+
+  deploy:
+    name: Déployer sur GitHub Pages
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Déployer la page catalogue
+        id: deployment
+        uses: actions/deploy-pages@v4

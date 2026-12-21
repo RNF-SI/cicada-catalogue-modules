@@ -1,0 +1,91 @@
+name: Proposer un module CICADA
+description: Demander le référencement d'un nouveau module externe Docker dans le catalogue officiel CICADA.
+title: "[Nouveau module] "
+labels:
+  - nouveau-module
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de contribuer à l'écosystème CICADA !
+        Remplissez ce formulaire pour proposer votre module au catalogue. Après vérification du contrat OCI et de la sécurité, les mainteneurs l'ajouteront dans `registry.json` et les mises à jour suivantes seront synchronisées automatiquement à chaque nouvelle GitHub Release.
+
+  - type: input
+    id: repository
+    attributes:
+      label: Dépôt GitHub du module
+      description: Format OWNER/REPO (le dépôt doit être public).
+      placeholder: reseau-cen/cicada-module-exemple
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Catégorie
+      options:
+        - Réglementation (reglementation)
+        - Cartographie & SIG (cartographie)
+        - Suivi & protocoles (suivi)
+        - Référentiels & données (referentiels)
+        - Outils transverses (outils)
+    validations:
+      required: true
+
+  - type: input
+    id: maintainer
+    attributes:
+      label: Organisme mainteneur
+      description: Nom de la structure qui assure la maintenance du module.
+      placeholder: Fédération des Conservatoires d'espaces naturels (FCEN)
+    validations:
+      required: true
+
+  - type: input
+    id: license
+    attributes:
+      label: Licence open-source
+      placeholder: GPL-3.0
+      value: GPL-3.0
+    validations:
+      required: true
+
+  - type: input
+    id: min_cicada_version
+    attributes:
+      label: Version minimale de CICADA compatible
+      placeholder: 0.1.0
+      value: 0.1.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: highlights
+    attributes:
+      label: Points clés (2 à 3 lignes maximum)
+      description: Un point clé par ligne ; affichés dans la fiche du module sur le catalogue.
+      placeholder: |
+        Import et export des données au format standard
+        Stockage PostgreSQL / PostGIS cloisonné
+        Contrôle d'accès intégré via CICADA
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Vérifications préalables (contrat CICADA)
+      description: Ces prérequis permettent le téléchargement automatique depuis CICADA et la page catalogue.
+      options:
+        - label: Le dépôt GitHub et le package Docker GHCR associés sont en visibilité Public
+          required: true
+        - label: Le Dockerfile déclare les labels OCI `org.cicada.module.*` et un utilisateur `USER` non-root
+          required: true
+        - label: Au moins une GitHub Release est publiée avec l'archive hors-ligne `.tar.gz` (et `.sha256`)
+          required: true
+        - label: Le module a été testé dans une instance CICADA (ReadonlyRootfs, réseau interne isolé)
+          required: false
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Informations complémentaires (optionnel)
+      description: Contexte, prérequis particuliers ou lien vers la documentation du module.

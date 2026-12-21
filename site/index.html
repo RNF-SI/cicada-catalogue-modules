@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catalogue des modules — CICADA</title>
+  <meta name="description" content="Catalogue officiel des modules externes Docker pour CICADA : téléchargement direct des archives hors-ligne (.tar.gz), références GitHub Container Registry (GHCR) et index JSON.">
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo-cicada-icon-2026.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-rounded/css/uicons-regular-rounded.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a href="#contenu-principal" class="skip-link">Aller au contenu principal</a>
+
+  <!-- Header CICADA -->
+  <header class="site-header">
+    <div class="site-header__inner">
+      <div class="site-header__brand-meta">
+        <span class="site-header__context">
+          <i class="fi fi-rr-apps" aria-hidden="true"></i>
+          Catalogue des modules
+        </span>
+      </div>
+
+      <a href="./" class="site-header__logo" aria-label="Accueil du catalogue des modules CICADA">
+        <img src="assets/images/logo-cicada-2026.svg" alt="CICADA">
+      </a>
+
+      <nav class="site-header__nav" aria-label="Navigation principale">
+        <a href="#guide-installation" class="nav-link">
+          <i class="fi fi-rr-interrogation" aria-hidden="true"></i>
+          <span class="nav-link__text">Installation</span>
+        </a>
+        <a href="catalog.json" target="_blank" rel="noopener noreferrer" class="nav-link" title="Index JSON consommé par CICADA">
+          <i class="fi fi-rr-document" aria-hidden="true"></i>
+          <span class="nav-link__text">catalog.json</span>
+        </a>
+        <a href="https://github.com/RNF-SI/Cicada" target="_blank" rel="noopener noreferrer" class="nav-link">
+          <i class="fi fi-rr-globe" aria-hidden="true"></i>
+          <span class="nav-link__text">Projet CICADA</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero CICADA -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__pattern" aria-hidden="true"></div>
+    <div class="hero__inner">
+      <p class="hero__eyebrow">Écosystème modulaire CICADA</p>
+      <h1 class="hero__title" id="hero-title">Catalogue des modules</h1>
+      <p class="hero__lead">
+        Découvrez et téléchargez les modules externes Docker compatibles avec CICADA :
+        installation directe via GitHub Container Registry (GHCR) ou téléchargement d'archives hors-ligne (<code>.tar.gz</code>).
+      </p>
+      <div class="hero__meta">
+        <span class="hero__pill" id="hero-module-count">
+          <i class="fi fi-rr-box" aria-hidden="true"></i>
+          <span>Chargement…</span>
+        </span>
+        <span class="hero__pill" id="hero-updated-at">
+          <i class="fi fi-rr-clock" aria-hidden="true"></i>
+          <span>Index synchronisé automatiquement</span>
+        </span>
+        <a href="catalog.json" target="_blank" rel="noopener noreferrer" class="hero__pill hero__pill--link">
+          <i class="fi fi-rr-code-simple" aria-hidden="true"></i>
+          <span>Flux JSON (v1)</span>
+        </a>
+        <a
+          href="https://github.com/RNF-SI/cicada-catalogue-modules/issues/new?template=proposer-module.yml"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hero__pill hero__pill--cta"
+        >
+          <i class="fi fi-rr-plus" aria-hidden="true"></i>
+          <span>Proposer un module</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contenu principal -->
+  <main id="contenu-principal" class="main-content">
+    <!-- Barre de recherche et filtres -->
+    <section class="toolbar-card" aria-label="Filtrer les modules">
+      <div class="toolbar-card__top">
+        <div class="search-field">
+          <i class="fi fi-rr-search search-field__icon" aria-hidden="true"></i>
+          <label for="search-input" class="sr-only">Rechercher un module</label>
+          <input
+            id="search-input"
+            class="search-field__input"
+            type="search"
+            placeholder="Rechercher par nom, code technique, usage ou mot-clé…"
+            autocomplete="off"
+          >
+          <button
+            id="search-clear"
+            type="button"
+            class="search-field__clear"
+            aria-label="Effacer la recherche"
+            hidden
+          >
+            <i class="fi fi-rr-cross-small" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <label class="filter-checkbox">
+          <input id="official-only" type="checkbox">
+          <span>Officiels uniquement</span>
+        </label>
+      </div>
+
+      <div class="toolbar-card__bottom">
+        <div id="category-pills" class="category-pills" role="group" aria-label="Filtrer par catégorie">
+          <button type="button" class="filter-pill is-active" data-category="all">Toutes les catégories</button>
+        </div>
+        <p id="results-summary" class="results-summary" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- Grille des modules -->
+    <section aria-label="Liste des modules disponibles">
+      <div id="catalog-state" class="state-box">
+        <i class="fi fi-rr-refresh" aria-hidden="true"></i>
+        <h3>Chargement du catalogue…</h3>
+        <p>Récupération de l'index des modules CICADA.</p>
+      </div>
+      <div id="modules-grid" class="modules-grid" hidden></div>
+    </section>
+
+    <!-- Guide d'installation et contribution -->
+    <section id="guide-installation" class="guide-section" aria-labelledby="guide-title">
+      <div class="section-heading">
+        <p class="section-heading__eyebrow">Mode d'emploi</p>
+        <h2 class="section-heading__title" id="guide-title">Comment installer un module ?</h2>
+      </div>
+
+      <div class="guide-grid">
+        <article class="guide-card">
+          <span class="guide-card__icon" aria-hidden="true">
+            <i class="fi fi-rr-globe"></i>
+          </span>
+          <h3 class="guide-card__title">1. Directement dans CICADA (en ligne)</h3>
+          <p class="guide-card__text">
+            Pour les instances disposant d'un accès à Internet, l'installation se fait en un clic sans rien copier-coller :
+          </p>
+          <ol class="guide-card__steps">
+            <li>Ouvrez <strong>Administration › Modules</strong> dans votre instance CICADA.</li>
+            <li>Choisissez le module dans le catalogue intégré et cliquez sur <strong>Télécharger</strong>.</li>
+            <li>CICADA télécharge automatiquement l'image officielle et installe le module.</li>
+          </ol>
+        </article>
+
+        <article class="guide-card">
+          <span class="guide-card__icon" aria-hidden="true">
+            <i class="fi fi-rr-download"></i>
+          </span>
+          <h3 class="guide-card__title">2. Archive hors-ligne (.tar.gz)</h3>
+          <p class="guide-card__text">
+            Pour les environnements cloisonnés ou sans accès direct au registre Docker :
+          </p>
+          <ol class="guide-card__steps">
+            <li>Téléchargez l'archive <code>.tar.gz</code> et son empreinte <code>.sha256</code>.</li>
+            <li>Vérifiez l'intégrité avec <code>sha256sum -c</code>.</li>
+            <li>Chargez l'image avec <code>docker load -i &lt;archive&gt;</code>, puis installez-la depuis l'onglet <strong>Image locale</strong> de CICADA.</li>
+          </ol>
+        </article>
+
+        <article class="guide-card">
+          <span class="guide-card__icon" aria-hidden="true">
+            <i class="fi fi-rr-plug-connection"></i>
+          </span>
+          <h3 class="guide-card__title">3. Référencer un module</h3>
+          <p class="guide-card__text">
+            Chaque module publié avec les labels OCI <code>org.cicada.module.*</code> peut rejoindre le catalogue :
+          </p>
+          <ol class="guide-card__steps">
+            <li>Publiez votre image Docker publique sur GHCR et créez une GitHub Release (<code>.tar.gz</code> + <code>.sha256</code>).</li>
+            <li>Soumettez votre module via le formulaire dédié sur GitHub.</li>
+            <li>Après validation, le catalogue se synchronise automatiquement à chaque nouvelle release.</li>
+          </ol>
+          <div class="guide-card__action">
+            <a
+              href="https://github.com/RNF-SI/cicada-catalogue-modules/issues/new?template=proposer-module.yml"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn--stroked btn--sm"
+            >
+              <i class="fi fi-rr-plus" aria-hidden="true"></i>
+              Proposer un module
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pied de page officiel CICADA (partenaires + UE / LIFE BIODIV'FRANCE) -->
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div class="partners" aria-label="Partenaires et financeurs du projet CICADA">
+        <section class="partners__group">
+          <h2 class="partners__label">Un projet porté par</h2>
+          <ul class="partners__card">
+            <li>
+              <a href="https://reserves-naturelles.org" target="_blank" rel="noopener noreferrer" title="Réserves Naturelles de France" class="partners__link">
+                <img src="assets/images/partenaires/rnf.svg" alt="Réserves Naturelles de France" class="partners__logo partners__logo--rnf" loading="lazy">
+              </a>
+            </li>
+            <li>
+              <a href="https://reseau-cen.org" target="_blank" rel="noopener noreferrer" title="Fédération des Conservatoires d'espaces naturels" class="partners__link">
+                <img src="assets/images/partenaires/cen.png" alt="Fédération des Conservatoires d'espaces naturels" class="partners__logo partners__logo--cen" loading="lazy">
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <section class="partners__group">
+          <h2 class="partners__label">En partenariat avec</h2>
+          <ul class="partners__card">
+            <li>
+              <a href="https://www.ofb.gouv.fr" target="_blank" rel="noopener noreferrer" title="Office français de la biodiversité" class="partners__link">
+                <img src="assets/images/partenaires/ofb.svg" alt="Office français de la biodiversité" class="partners__logo partners__logo--ofb" loading="lazy">
+              </a>
+            </li>
+            <li>
+              <a href="https://www.lpo.fr" target="_blank" rel="noopener noreferrer" title="LPO — Ligue pour la protection des oiseaux" class="partners__link">
+                <img src="assets/images/partenaires/lpo.png" alt="LPO — Ligue pour la protection des oiseaux" class="partners__logo partners__logo--lpo" loading="lazy">
+              </a>
+            </li>
+            <li>
+              <a href="https://www.patrinat.fr" target="_blank" rel="noopener noreferrer" title="PatriNat" class="partners__link">
+                <img src="assets/images/partenaires/patrinat.png" alt="PatriNat" class="partners__logo partners__logo--patrinat" loading="lazy">
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <section class="partners__group">
+          <h2 class="partners__label">Avec le soutien financier de</h2>
+          <ul class="partners__card">
+            <li>
+              <a href="https://www.ecologie.gouv.fr" target="_blank" rel="noopener noreferrer" title="République française" class="partners__link">
+                <img src="assets/images/partenaires/republique-francaise.png" alt="République française" class="partners__logo partners__logo--republique-francaise" loading="lazy">
+              </a>
+            </li>
+            <li>
+              <a href="https://www.ofb.gouv.fr" target="_blank" rel="noopener noreferrer" title="Office français de la biodiversité" class="partners__link">
+                <img src="assets/images/partenaires/ofb.svg" alt="Office français de la biodiversité" class="partners__logo partners__logo--ofb" loading="lazy">
+              </a>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="site-footer__separator"></div>
+
+      <div class="eu-notice" role="contentinfo">
+        <img
+          src="assets/images/bloc-marque-ue-life-biodiv.jpg"
+          alt="Cofinancé par l'Union européenne — programme LIFE — BIODIV'FRANCE"
+          class="eu-notice__logo"
+          width="975"
+          height="280"
+          loading="lazy"
+        >
+        <div class="eu-notice__text">
+          <p class="eu-notice__disclaimer">
+            Cofinancé par l’Union européenne. Les points de vue et les opinions exprimés sont toutefois ceux des auteurs
+            et ne reflètent pas nécessairement ceux de l’Union européenne ou de CINEA. Ni l’Union européenne ni l’autorité
+            chargée de l’octroi de la subvention ne peuvent en être tenues pour responsables.
+          </p>
+          <p class="eu-notice__project">
+            <strong>Réalisé dans le cadre du projet LIFE BIODIV’FRANCE</strong><br>
+            Coordonné par l’Office Français de la Biodiversité, ce projet rassemble un consortium de 31 participants.
+            Il accompagne la mise en œuvre de la stratégie nationale pour la biodiversité en travaillant sur 5 cibles :
+            les territoires, aires protégées, filières, citoyens et acteurs de la formation.
+          </p>
+        </div>
+      </div>
+
+      <p class="site-footer__copyright">
+        © <span id="footer-year">2026</span> Réserves naturelles de France et Fédération des Conservatoires d'espaces naturels
+        · <a href="https://github.com/RNF-SI/cicada-catalogue-modules" target="_blank" rel="noopener noreferrer">Dépôt du catalogue</a>
+        · <a href="https://github.com/RNF-SI/Cicada" target="_blank" rel="noopener noreferrer">CICADA sur GitHub</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Modale de fiche détaillée -->
+  <div id="module-modal-backdrop" class="modal-backdrop" hidden>
+    <div id="module-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal__header">
+        <div class="modal__title-wrap">
+          <span class="modal__icon" id="modal-icon" aria-hidden="true">
+            <i class="fi fi-rr-box"></i>
+          </span>
+          <div>
+            <h2 class="modal__title" id="modal-title"></h2>
+            <p class="modal__subtitle" id="modal-subtitle"></p>
+          </div>
+        </div>
+        <button id="modal-close" type="button" class="modal__close" aria-label="Fermer la fenêtre">
+          <i class="fi fi-rr-cross-small" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="modal__body"></div>
+    </div>
+  </div>
+
+  <!-- Toast de confirmation de copie -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>

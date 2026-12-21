@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-21T09:41:07Z",
+  "source_repository": "RNF-SI/cicada-catalogue-modules",
+  "allowed_registries": [
+    "ghcr.io/rnf-si/"
+  ],
+  "categories": [
+    {
+      "id": "reglementation",
+      "label": "Réglementation"
+    },
+    {
+      "id": "cartographie",
+      "label": "Cartographie & SIG"
+    },
+    {
+      "id": "suivi",
+      "label": "Suivi & protocoles"
+    },
+    {
+      "id": "referentiels",
+      "label": "Référentiels & données"
+    },
+    {
+      "id": "outils",
+      "label": "Outils transverses"
+    }
+  ],
+  "modules": [
+    {
+      "code": "zonages_reglementaires",
+      "name": "Zonages réglementaires",
+      "description": "Bancarisation PostgreSQL/PostGIS des textes, zones géographiques et dispositions réglementaires (standard ZPF / LIFE Biodiv'France).",
+      "version": "0.3.0",
+      "tag": "v0.3.0",
+      "published_at": null,
+      "official": true,
+      "category": "reglementation",
+      "category_label": "Réglementation",
+      "maintainer": "Réserves Naturelles de France (RNF-SI)",
+      "license": "GPL-3.0",
+      "min_cicada_version": "0.1.0",
+      "highlights": [
+        "Standard ZPF / LIFE Biodiv'France (textes, zones géographiques et dispositions réglementaires)",
+        "Stockage PostgreSQL / PostGIS cloisonné et pièces jointes sur volume persistant dédié",
+        "Consultation ouverte et édition contrôlée par rôles réglementaires (OG / site) via CICADA"
+      ],
+      "repository": "RNF-SI/cicada-module-zonage-reglementaire",
+      "repository_url": "https://github.com/RNF-SI/cicada-module-zonage-reglementaire",
+      "release_url": "https://github.com/RNF-SI/cicada-module-zonage-reglementaire/releases/tag/v0.3.0",
+      "ghcr_package_url": "https://github.com/RNF-SI/cicada-module-zonage-reglementaire/pkgs/container/cicada-module-zonage-reglementaire",
+      "image_ref": "ghcr.io/rnf-si/cicada-module-zonage-reglementaire:0.3.0",
+      "image_latest_ref": "ghcr.io/rnf-si/cicada-module-zonage-reglementaire:latest",
+      "archive": {
+        "name": "cicada-module-zonage-reglementaire-0.3.0.tar.gz",
+        "url": "https://github.com/RNF-SI/cicada-module-zonage-reglementaire/releases/download/v0.3.0/cicada-module-zonage-reglementaire-0.3.0.tar.gz",
+        "sha256_url": "https://github.com/RNF-SI/cicada-module-zonage-reglementaire/releases/download/v0.3.0/cicada-module-zonage-reglementaire-0.3.0.tar.gz.sha256",
+        "size_bytes": null
+      },
+      "ui": {
+        "icon": "fi-rr-layers",
+        "color": "primary"
+      },
+      "runtime": {
+        "port": 8080,
+        "requires_access": true,
+        "access_mode": "resource",
+        "database": "postgres",
+        "storage": "volume",
+        "memory": "512M",
+        "cpus": "1.0"
+      },
+      "release_notes": "",
+      "releases": [
+        {
+          "version": "0.3.0",
+          "tag": "v0.3.0",
+          "published_at": null,
+          "image_ref": "ghcr.io/rnf-si/cicada-module-zonage-reglementaire:0.3.0",
+          "release_url": "https://github.com/RNF-SI/cicada-module-zonage-reglementaire/releases/tag/v0.3.0",
+          "archive_url": "https://github.com/RNF-SI/cicada-module-zonage-reglementaire/releases/download/v0.3.0/cicada-module-zonage-reglementaire-0.3.0.tar.gz",
+          "archive_size_bytes": null
+        }
+      ]
+    }
+  ]
+}
