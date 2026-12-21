@@ -6,8 +6,8 @@ on:
   pull_request:
     branches: ["main"]
   schedule:
-    # Synchronisation quotidienne à 05:00 UTC pour capter les nouvelles releases
-    - cron: "0 5 * * *"
+    # Synchronisation automatique toutes les heures pour capter les nouvelles releases
+    - cron: "0 * * * *"
   workflow_dispatch:
   repository_dispatch:
     types: [module-released]

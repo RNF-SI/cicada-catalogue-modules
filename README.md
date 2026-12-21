@@ -41,12 +41,4 @@ python3 -m http.server -d site 8090
 1. Assurez-vous que le `Dockerfile` du module déclare les labels OCI `org.cicada.module.*` attendus par CICADA (`code`, `name`, `description`, `version`, `icon`, `color`, `port`, `requires_access`, `access_mode`, `database`, `storage`, `memory`, `cpus`) et s'exécute sous un utilisateur non-root.
 2. Publiez une release sur GitHub (image GHCR publique + archive `.tar.gz` et `.sha256`).
 3. Ouvrez une demande via le [formulaire « Proposer un module »](https://github.com/RNF-SI/cicada-catalogue-modules/issues/new?template=proposer-module.yml) (ou proposez directement une Pull Request sur [`registry.json`](registry.json)).
-4. Une fois validé et fusionné sur `main`, GitHub Actions met automatiquement à jour `catalog.json` et la page vitrine (puis chaque jour à 05:00 UTC ou via `repository_dispatch: module-released`).
-
-### Déclenchement immédiat depuis un dépôt de module
-
-Pour reconstruire le catalogue dès la publication d'une nouvelle release d'un module sans attendre le cron quotidien (05:00 UTC) :
-
-1. Créez un **Fine-grained Personal Access Token** GitHub ciblant uniquement `RNF-SI/cicada-catalogue-modules` avec la permission **Contents : Read and write**.
-2. Enregistrez-le comme secret GitHub Actions **`CATALOG_DISPATCH_TOKEN`** (au niveau de l'organisation `RNF-SI` ou du dépôt du module).
-3. En fin de workflow de release du module, appelez `POST https://api.github.com/repos/RNF-SI/cicada-catalogue-modules/dispatches` avec `{"event_type": "module-released"}`.
+4. Une fois validé et fusionné sur `main`, GitHub Actions met automatiquement à jour `catalog.json` et la page vitrine (puis automatiquement toutes les heures).
