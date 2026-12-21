@@ -1001,6 +1001,9 @@ pre {
 .guide-card__action {
   margin-top: auto;
   padding-top: var(--sp-xs);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-xs);
 }
 
 /* ==========================================================================
