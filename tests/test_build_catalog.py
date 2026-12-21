@@ -129,6 +129,54 @@ class TestBuildCatalog(unittest.TestCase):
         self.assertTrue(mod["runtime"]["requires_access"])
         self.assertEqual(mod["runtime"]["access_mode"], "resource")
         self.assertEqual(len(mod["releases"]), 1)
+        self.assertEqual(
+            mod["releases"][0]["archive_name"],
+            "cicada-module-zonage-reglementaire-0.3.0.tar.gz",
+        )
+        self.assertTrue(mod["releases"][0]["archive_sha256_url"].endswith(".tar.gz.sha256"))
+
+    def test_build_module_entry_multiple_releases_history(self) -> None:
+        release_32 = {
+            **SAMPLE_RELEASE,
+            "tag_name": "v0.3.2",
+            "published_at": "2026-12-22T10:00:00Z",
+            "html_url": "https://github.com/RNF-SI/cicada-module-zonage-reglementaire/releases/tag/v0.3.2",
+            "assets": [
+                {
+                    "name": "cicada-module-zonage-reglementaire-0.3.2.tar.gz",
+                    "browser_download_url": "https://github.com/RNF-SI/cicada-module-zonage-reglementaire/releases/download/v0.3.2/cicada-module-zonage-reglementaire-0.3.2.tar.gz",
+                    "size": 50000000,
+                },
+                {
+                    "name": "cicada-module-zonage-reglementaire-0.3.2.tar.gz.sha256",
+                    "browser_download_url": "https://github.com/RNF-SI/cicada-module-zonage-reglementaire/releases/download/v0.3.2/cicada-module-zonage-reglementaire-0.3.2.tar.gz.sha256",
+                    "size": 118,
+                },
+            ],
+        }
+        entry = {
+            "repository": "RNF-SI/cicada-module-zonage-reglementaire",
+            "official": True,
+            "category": "reglementation",
+        }
+        mod = build_module_entry(
+            entry,
+            allowed_registries=["ghcr.io/rnf-si/"],
+            category_labels={"reglementation": "Réglementation"},
+            dockerfile_content=SAMPLE_DOCKERFILE,
+            releases=[release_32, SAMPLE_RELEASE],
+        )
+        self.assertEqual(mod["version"], "0.3.2")
+        self.assertEqual([r["version"] for r in mod["releases"]], ["0.3.2", "0.3.0"])
+        self.assertEqual(
+            mod["releases"][1]["image_ref"],
+            "ghcr.io/rnf-si/cicada-module-zonage-reglementaire:0.3.0",
+        )
+        self.assertEqual(
+            mod["releases"][1]["archive_name"],
+            "cicada-module-zonage-reglementaire-0.3.0.tar.gz",
+        )
+        self.assertTrue(mod["releases"][1]["archive_sha256_url"].endswith("0.3.0.tar.gz.sha256"))
 
     def test_reject_disallowed_registry(self) -> None:
         entry = {"repository": "evil-org/cicada-module-fake", "official": False}

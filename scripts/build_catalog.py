@@ -33,7 +33,7 @@ RE_REPO = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 RE_CODE = re.compile(r"^[a-z][a-z0-9_-]{1,49}$")
 RE_SEMVER_TAG = re.compile(r"^v?(\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?)$")
 GITHUB_API_BASE = "https://api.github.com"
-MAX_RELEASES_HISTORY = 10
+MAX_RELEASES_HISTORY = 20
 
 
 class CatalogBuildError(Exception):
@@ -345,7 +345,9 @@ def build_module_entry(
                     rel.get("html_url")
                     or f"https://github.com/{repository}/releases/tag/{rel_tag}"
                 ),
+                "archive_name": rel_archive["name"] if rel_archive else None,
                 "archive_url": rel_archive["url"] if rel_archive else None,
+                "archive_sha256_url": rel_archive["sha256_url"] if rel_archive else None,
                 "archive_size_bytes": rel_archive["size_bytes"] if rel_archive else None,
             }
         )
@@ -358,7 +360,9 @@ def build_module_entry(
                 "published_at": published_at,
                 "image_ref": image_ref,
                 "release_url": release_url,
+                "archive_name": archive["name"] if archive else None,
                 "archive_url": archive["url"] if archive else None,
+                "archive_sha256_url": archive["sha256_url"] if archive else None,
                 "archive_size_bytes": archive["size_bytes"] if archive else None,
             }
         )

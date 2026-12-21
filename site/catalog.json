@@ -79,7 +79,9 @@
           "published_at": null,
           "image_ref": "ghcr.io/rnf-si/cicada-module-zonage-reglementaire:0.3.0",
           "release_url": "https://github.com/RNF-SI/cicada-module-zonage-reglementaire/releases/tag/v0.3.0",
+          "archive_name": "cicada-module-zonage-reglementaire-0.3.0.tar.gz",
           "archive_url": "https://github.com/RNF-SI/cicada-module-zonage-reglementaire/releases/download/v0.3.0/cicada-module-zonage-reglementaire-0.3.0.tar.gz",
+          "archive_sha256_url": "https://github.com/RNF-SI/cicada-module-zonage-reglementaire/releases/download/v0.3.0/cicada-module-zonage-reglementaire-0.3.0.tar.gz.sha256",
           "archive_size_bytes": null
         }
       ]

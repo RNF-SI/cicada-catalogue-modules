@@ -13,6 +13,7 @@
     officialOnly: false,
     activeModule: null,
     activeInstallTab: 'cicada',
+    selectedVersions: {},
   };
 
   const els = {
@@ -232,10 +233,108 @@
     return details;
   }
 
+  function getModuleReleases(mod) {
+    const rawList = Array.isArray(mod.releases) && mod.releases.length > 0 ? mod.releases : null;
+    if (!rawList) {
+      return [
+        {
+          version: mod.version,
+          tag: mod.tag || `v${mod.version}`,
+          published_at: mod.published_at || null,
+          image_ref: mod.image_ref,
+          release_url: mod.release_url || null,
+          archive_name: (mod.archive && mod.archive.name) || `${mod.code}-${mod.version}.tar.gz`,
+          archive_url: (mod.archive && mod.archive.url) || null,
+          archive_sha256_url: (mod.archive && mod.archive.sha256_url) || null,
+          archive_size_bytes:
+            mod.archive && typeof mod.archive.size_bytes === 'number'
+              ? mod.archive.size_bytes
+              : null,
+        },
+      ];
+    }
+    return rawList.map((rel, idx) => {
+      const ver = rel.version || mod.version;
+      const isLatest = idx === 0;
+      return {
+        version: ver,
+        tag: rel.tag || `v${ver}`,
+        published_at: rel.published_at || (isLatest ? mod.published_at : null) || null,
+        image_ref: rel.image_ref || mod.image_ref,
+        release_url: rel.release_url || (isLatest ? mod.release_url : null) || null,
+        archive_name:
+          rel.archive_name ||
+          (isLatest && mod.archive && mod.archive.name) ||
+          `${mod.code}-${ver}.tar.gz`,
+        archive_url: rel.archive_url || (isLatest && mod.archive && mod.archive.url) || null,
+        archive_sha256_url:
+          rel.archive_sha256_url ||
+          (isLatest && mod.archive && mod.archive.sha256_url) ||
+          null,
+        archive_size_bytes:
+          typeof rel.archive_size_bytes === 'number'
+            ? rel.archive_size_bytes
+            : isLatest && mod.archive && typeof mod.archive.size_bytes === 'number'
+              ? mod.archive.size_bytes
+              : null,
+      };
+    });
+  }
+
+  function getSelectedRelease(mod) {
+    const releases = getModuleReleases(mod);
+    const wanted = state.selectedVersions[mod.code];
+    if (wanted) {
+      const found = releases.find((r) => r.version === wanted);
+      if (found) return found;
+    }
+    return releases[0];
+  }
+
+  function createVersionSelector(mod, idPrefix, onChange) {
+    const releases = getModuleReleases(mod);
+    const selected = getSelectedRelease(mod);
+
+    const wrap = createEl('div', 'version-picker');
+    const selectId = `${idPrefix}-${mod.code}`;
+    const label = createEl('label', 'version-picker__label', 'Version');
+    label.setAttribute('for', selectId);
+    wrap.appendChild(label);
+
+    const select = createEl('select', 'version-picker__select');
+    select.id = selectId;
+    select.setAttribute('aria-label', `Version de ${mod.name}`);
+
+    releases.forEach((rel, idx) => {
+      const opt = document.createElement('option');
+      opt.value = rel.version;
+      const parts = [`v${rel.version}`];
+      if (idx === 0) parts.push('(dernière)');
+      const sizeStr = formatBytes(rel.archive_size_bytes);
+      if (sizeStr) parts.push(`· ${sizeStr}`);
+      opt.textContent = parts.join(' ');
+      if (rel.version === selected.version) {
+        opt.selected = true;
+      }
+      select.appendChild(opt);
+    });
+
+    select.addEventListener('change', () => {
+      state.selectedVersions[mod.code] = select.value;
+      const nextRel = getSelectedRelease(mod);
+      onChange(nextRel);
+    });
+
+    wrap.appendChild(select);
+    return wrap;
+  }
+
   function buildModuleCard(mod) {
     const card = createEl('article', 'module-card');
     const color = safeColor(mod.ui && mod.ui.color);
     const icon = safeIcon(mod.ui && mod.ui.icon);
+    const releases = getModuleReleases(mod);
+    let currentRel = getSelectedRelease(mod);
 
     // En-tête visuel compact de tuile CICADA
     const banner = createEl('div', `module-card__banner module-card__banner--${color}`);
@@ -249,7 +348,8 @@
     } else {
       badges.appendChild(createTag('Communauté', 'neutral'));
     }
-    badges.appendChild(createTag(`v${mod.version}`, 'info'));
+    const versionTag = createTag(`v${currentRel.version}`, 'info');
+    badges.appendChild(versionTag);
     banner.appendChild(badges);
     card.appendChild(banner);
 
@@ -266,12 +366,8 @@
 
     const codeRow = createEl('div', 'module-card__code-row');
     codeRow.appendChild(createEl('code', 'module-card__code', mod.code));
-    const publishedDate = formatDate(mod.published_at);
-    if (publishedDate) {
-      codeRow.appendChild(createEl('span', '', `· ${publishedDate}`));
-    } else if (mod.license) {
-      codeRow.appendChild(createEl('span', '', `· ${mod.license}`));
-    }
+    const metaSuffix = createEl('span', '');
+    codeRow.appendChild(metaSuffix);
     titleGroup.appendChild(codeRow);
     body.appendChild(titleGroup);
 
@@ -308,7 +404,8 @@
     const ghcrBox = createEl('div', 'ghcr-box');
     const ghcrWrap = createEl('div', 'ghcr-box__code-wrap');
     ghcrWrap.appendChild(createEl('span', 'ghcr-box__label', 'Image GHCR'));
-    ghcrWrap.appendChild(createEl('code', 'ghcr-box__ref', mod.image_ref));
+    const ghcrRefEl = createEl('code', 'ghcr-box__ref', currentRel.image_ref);
+    ghcrWrap.appendChild(ghcrRefEl);
     ghcrBox.appendChild(ghcrWrap);
 
     const copyBtn = createEl('button', 'btn btn--subtle btn--sm');
@@ -316,67 +413,104 @@
     copyBtn.appendChild(createIcon('fi-rr-copy'));
     copyBtn.appendChild(document.createTextNode('Copier'));
     copyBtn.addEventListener('click', () => {
-      copyToClipboard(mod.image_ref, `Référence GHCR copiée : ${mod.image_ref}`);
+      copyToClipboard(currentRel.image_ref, `Référence GHCR copiée : ${currentRel.image_ref}`);
     });
     ghcrBox.appendChild(copyBtn);
     ghcrNodes.push(ghcrBox);
 
     const links = createEl('div', 'module-card__links');
-    const shaUrl = safeUrl(mod.archive && mod.archive.sha256_url);
-    if (shaUrl) {
-      const shaLink = createEl('a');
-      shaLink.href = shaUrl;
-      shaLink.target = '_blank';
-      shaLink.rel = 'noopener noreferrer';
-      shaLink.appendChild(createIcon('fi-rr-shield-check'));
-      shaLink.appendChild(document.createTextNode('Empreinte SHA-256'));
-      links.appendChild(shaLink);
-    }
-
-    const repoUrl = safeUrl(mod.repository_url);
-    if (repoUrl) {
-      const repoLink = createEl('a');
-      repoLink.href = repoUrl;
-      repoLink.target = '_blank';
-      repoLink.rel = 'noopener noreferrer';
-      repoLink.appendChild(createIcon('fi-rr-code-branch'));
-      repoLink.appendChild(document.createTextNode('Code source'));
-      links.appendChild(repoLink);
-    }
-    if (links.childElementCount > 0) {
-      ghcrNodes.push(links);
-    }
+    ghcrNodes.push(links);
 
     body.appendChild(buildCardAccordion('Image GHCR & sources', 'fi-rr-box', ghcrNodes));
     card.appendChild(body);
 
-    // Pied de carte condensé avec actions directes
+    // Pied de carte condensé avec sélecteur de version (si plusieurs releases) + actions directes
     const footer = createEl('div', 'module-card__footer');
     const actions = createEl('div', 'module-card__actions');
 
-    const archiveUrl = safeUrl(mod.archive && mod.archive.url);
-    if (archiveUrl) {
-      const sizeText = formatBytes(mod.archive && mod.archive.size_bytes);
-      const dlBtn = createEl('a', 'btn btn--primary btn--sm');
-      dlBtn.href = archiveUrl;
-      dlBtn.target = '_blank';
-      dlBtn.rel = 'noopener noreferrer';
-      dlBtn.appendChild(createIcon('fi-rr-download'));
-      dlBtn.appendChild(
-        document.createTextNode(sizeText ? `Télécharger (${sizeText})` : 'Télécharger .tar.gz')
-      );
-      actions.appendChild(dlBtn);
+    const syncCardForRelease = (rel) => {
+      currentRel = rel;
+      versionTag.textContent = `v${rel.version}`;
+
+      const publishedDate = formatDate(rel.published_at);
+      if (publishedDate) {
+        metaSuffix.textContent = `· ${publishedDate}`;
+        metaSuffix.hidden = false;
+      } else if (mod.license) {
+        metaSuffix.textContent = `· ${mod.license}`;
+        metaSuffix.hidden = false;
+      } else {
+        metaSuffix.textContent = '';
+        metaSuffix.hidden = true;
+      }
+
+      ghcrRefEl.textContent = rel.image_ref;
+
+      links.textContent = '';
+      const shaUrl = safeUrl(rel.archive_sha256_url);
+      if (shaUrl) {
+        const shaLink = createEl('a');
+        shaLink.href = shaUrl;
+        shaLink.target = '_blank';
+        shaLink.rel = 'noopener noreferrer';
+        shaLink.appendChild(createIcon('fi-rr-shield-check'));
+        shaLink.appendChild(document.createTextNode('Empreinte SHA-256'));
+        links.appendChild(shaLink);
+      }
+
+      const relUrl = safeUrl(rel.release_url);
+      if (relUrl) {
+        const relLink = createEl('a');
+        relLink.href = relUrl;
+        relLink.target = '_blank';
+        relLink.rel = 'noopener noreferrer';
+        relLink.appendChild(createIcon('fi-rr-document'));
+        relLink.appendChild(document.createTextNode('Notes de version'));
+        links.appendChild(relLink);
+      }
+
+      const repoUrl = safeUrl(mod.repository_url);
+      if (repoUrl) {
+        const repoLink = createEl('a');
+        repoLink.href = repoUrl;
+        repoLink.target = '_blank';
+        repoLink.rel = 'noopener noreferrer';
+        repoLink.appendChild(createIcon('fi-rr-code-branch'));
+        repoLink.appendChild(document.createTextNode('Code source'));
+        links.appendChild(repoLink);
+      }
+      links.hidden = links.childElementCount === 0;
+
+      actions.textContent = '';
+      const archiveUrl = safeUrl(rel.archive_url);
+      if (archiveUrl) {
+        const sizeText = formatBytes(rel.archive_size_bytes);
+        const dlBtn = createEl('a', 'btn btn--primary btn--sm');
+        dlBtn.href = archiveUrl;
+        dlBtn.target = '_blank';
+        dlBtn.rel = 'noopener noreferrer';
+        dlBtn.appendChild(createIcon('fi-rr-download'));
+        dlBtn.appendChild(
+          document.createTextNode(sizeText ? `Télécharger (${sizeText})` : 'Télécharger .tar.gz')
+        );
+        actions.appendChild(dlBtn);
+      }
+
+      const detailsBtn = createEl('button', 'btn btn--stroked btn--sm');
+      detailsBtn.type = 'button';
+      detailsBtn.appendChild(createIcon('fi-rr-info'));
+      detailsBtn.appendChild(document.createTextNode('Détails'));
+      detailsBtn.addEventListener('click', () => openModal(mod));
+      actions.appendChild(detailsBtn);
+    };
+
+    if (releases.length > 1) {
+      footer.appendChild(createVersionSelector(mod, 'card-ver', syncCardForRelease));
     }
-
-    const detailsBtn = createEl('button', 'btn btn--stroked btn--sm');
-    detailsBtn.type = 'button';
-    detailsBtn.appendChild(createIcon('fi-rr-info'));
-    detailsBtn.appendChild(document.createTextNode('Détails'));
-    detailsBtn.addEventListener('click', () => openModal(mod));
-    actions.appendChild(detailsBtn);
-
     footer.appendChild(actions);
     card.appendChild(footer);
+
+    syncCardForRelease(currentRel);
 
     return card;
   }
@@ -440,10 +574,10 @@
     return wrap;
   }
 
-  function renderInstallTabContent(container, mod, tab) {
+  function renderInstallTabContent(container, mod, tab, rel) {
     container.textContent = '';
-    const archiveName =
-      (mod.archive && mod.archive.name) || `${mod.code}-${mod.version}.tar.gz`;
+    const activeRel = rel || getSelectedRelease(mod);
+    const archiveName = activeRel.archive_name || `${mod.code}-${activeRel.version}.tar.gz`;
 
     if (tab === 'cicada') {
       container.appendChild(
@@ -457,7 +591,7 @@
       steps.style.marginBottom = '12px';
       [
         'Connectez-vous en super administrateur et ouvrez Administration › Modules.',
-        `Repérez « ${mod.name} » dans le catalogue des modules.`,
+        `Repérez « ${mod.name} » dans le catalogue des modules et choisissez la version souhaitée (v${activeRel.version}).`,
         'Cliquez sur Télécharger : CICADA récupère l’image officielle et installe automatiquement le module.',
       ].forEach((step) => {
         steps.appendChild(createEl('li', '', step));
@@ -468,7 +602,7 @@
       note.style.color = 'var(--gray-dark)';
       note.style.fontSize = '13px';
       note.style.margin = '0';
-      note.textContent = `Compatibilité minimale : CICADA v${mod.min_cicada_version || '0.1.0'} · Image officielle : ${mod.image_ref}`;
+      note.textContent = `Compatibilité minimale : CICADA v${mod.min_cicada_version || '0.1.0'} · Image officielle : ${activeRel.image_ref}`;
       container.appendChild(note);
       return;
     }
@@ -478,8 +612,8 @@
         createEl('p', '', 'Téléchargez l’image depuis GitHub Container Registry sur le serveur hébergeant CICADA :')
       );
       const cmds = [
-        `# Version figée (recommandé en production)`,
-        `docker pull ${mod.image_ref}`,
+        `# Version figée v${activeRel.version} (recommandé en production)`,
+        `docker pull ${activeRel.image_ref}`,
         ``,
         `# Ou dernière version stable`,
         `docker pull ${mod.image_latest_ref}`,
@@ -489,7 +623,7 @@
     }
 
     container.appendChild(
-      createEl('p', '', 'Pour un serveur sans accès direct à GHCR, importez l’archive téléchargée depuis la GitHub Release :')
+      createEl('p', '', `Pour un serveur sans accès direct à GHCR, importez l’archive de la version v${activeRel.version} téléchargée depuis la GitHub Release :`)
     );
     const offlineCmds = [
       `# 1. Vérifier l'intégrité (optionnel mais recommandé)`,
@@ -505,6 +639,9 @@
 
   function renderModalBody(mod) {
     els.modalBody.textContent = '';
+    const releases = getModuleReleases(mod);
+    const selectedRel = getSelectedRelease(mod);
+    els.modalSubtitle.textContent = `${mod.repository} · v${selectedRel.version}`;
 
     // Description & badges
     const intro = createEl('div');
@@ -516,7 +653,7 @@
     if (mod.category_label) {
       tagsRow.appendChild(createTag(mod.category_label, 'neutral'));
     }
-    tagsRow.appendChild(createTag(`v${mod.version}`, 'info'));
+    tagsRow.appendChild(createTag(`v${selectedRel.version}`, 'info'));
     if (mod.license) {
       tagsRow.appendChild(createTag(mod.license, 'muted'));
     }
@@ -524,26 +661,42 @@
 
     if (mod.description) {
       const p = createEl('p', '', mod.description);
-      p.style.margin = '0 0 10px';
+      p.style.margin = '0 0 12px';
       intro.appendChild(p);
     }
 
-    // Boutons d'action principaux
+    // Sélecteur de version dans la modale si plusieurs releases existent
+    if (releases.length > 1) {
+      const pickerWrap = createEl('div', 'modal-version-bar');
+      pickerWrap.appendChild(
+        createVersionSelector(mod, 'modal-ver', () => {
+          renderModalBody(mod);
+          renderModules();
+        })
+      );
+      intro.appendChild(pickerWrap);
+    }
+
+    // Boutons d'action principaux (synchronisés sur la version sélectionnée)
     const actionsRow = createEl('div', 'module-card__actions');
-    const archiveUrl = safeUrl(mod.archive && mod.archive.url);
+    const archiveUrl = safeUrl(selectedRel.archive_url);
     if (archiveUrl) {
-      const sizeText = formatBytes(mod.archive && mod.archive.size_bytes);
+      const sizeText = formatBytes(selectedRel.archive_size_bytes);
       const dl = createEl('a', 'btn btn--primary');
       dl.href = archiveUrl;
       dl.target = '_blank';
       dl.rel = 'noopener noreferrer';
       dl.appendChild(createIcon('fi-rr-download'));
       dl.appendChild(
-        document.createTextNode(sizeText ? `Télécharger .tar.gz (${sizeText})` : 'Télécharger .tar.gz')
+        document.createTextNode(
+          sizeText
+            ? `Télécharger v${selectedRel.version} (.tar.gz, ${sizeText})`
+            : `Télécharger v${selectedRel.version} (.tar.gz)`
+        )
       );
       actionsRow.appendChild(dl);
     }
-    const shaUrl = safeUrl(mod.archive && mod.archive.sha256_url);
+    const shaUrl = safeUrl(selectedRel.archive_sha256_url);
     if (shaUrl) {
       const sha = createEl('a', 'btn btn--stroked');
       sha.href = shaUrl;
@@ -568,7 +721,7 @@
 
     // Section Installation (onglets)
     const installSection = createEl('section');
-    installSection.appendChild(createEl('h3', 'modal__section-title', 'Installer ce module'));
+    installSection.appendChild(createEl('h3', 'modal__section-title', `Installer la version v${selectedRel.version}`));
 
     const tabsBar = createEl('div', 'install-tabs');
     tabsBar.setAttribute('role', 'tablist');
@@ -593,14 +746,14 @@
         btn.addEventListener('click', () => {
           state.activeInstallTab = tab.id;
           renderTabs();
-          renderInstallTabContent(tabPanel, mod, tab.id);
+          renderInstallTabContent(tabPanel, mod, tab.id, selectedRel);
         });
         tabsBar.appendChild(btn);
       });
     };
 
     renderTabs();
-    renderInstallTabContent(tabPanel, mod, state.activeInstallTab);
+    renderInstallTabContent(tabPanel, mod, state.activeInstallTab, selectedRel);
     installSection.appendChild(tabsBar);
     installSection.appendChild(tabPanel);
     els.modalBody.appendChild(installSection);
@@ -639,22 +792,47 @@
     els.modalBody.appendChild(specsSection);
 
     // Historique des versions
-    if (Array.isArray(mod.releases) && mod.releases.length > 0) {
+    if (releases.length > 0) {
       const relSection = createEl('section');
       relSection.appendChild(createEl('h3', 'modal__section-title', 'Versions publiées'));
       const list = createEl('ul', 'releases-list');
 
-      mod.releases.forEach((rel, idx) => {
-        const li = document.createElement('li');
+      releases.forEach((rel, idx) => {
+        const isSelected = rel.version === selectedRel.version;
+        const li = createEl(
+          'li',
+          isSelected ? 'releases-list__item releases-list__item--selected' : 'releases-list__item'
+        );
         const meta = createEl('div', 'releases-list__meta');
         meta.appendChild(createTag(rel.tag || `v${rel.version}`, idx === 0 ? 'success' : 'muted'));
         const dateStr = formatDate(rel.published_at);
         if (dateStr) {
           meta.appendChild(createEl('span', '', dateStr));
         }
+        const sizeStr = formatBytes(rel.archive_size_bytes);
+        if (sizeStr) {
+          meta.appendChild(createEl('span', 'releases-list__size', `· ${sizeStr}`));
+        }
         li.appendChild(meta);
 
         const relActions = createEl('div', 'releases-list__actions');
+        if (releases.length > 1 && !isSelected) {
+          const selectBtn = createEl('button', 'releases-list__select-btn', 'Sélectionner');
+          selectBtn.type = 'button';
+          selectBtn.addEventListener('click', () => {
+            state.selectedVersions[mod.code] = rel.version;
+            renderModalBody(mod);
+            renderModules();
+          });
+          relActions.appendChild(selectBtn);
+        }
+        const copyRefBtn = createEl('button', 'releases-list__select-btn', 'Copier GHCR');
+        copyRefBtn.type = 'button';
+        copyRefBtn.addEventListener('click', () => {
+          copyToClipboard(rel.image_ref, `Référence GHCR copiée : ${rel.image_ref}`);
+        });
+        relActions.appendChild(copyRefBtn);
+
         const relArchiveUrl = safeUrl(rel.archive_url);
         if (relArchiveUrl) {
           const a = createEl('a', '', '.tar.gz');
@@ -663,9 +841,17 @@
           a.rel = 'noopener noreferrer';
           relActions.appendChild(a);
         }
+        const relShaUrl = safeUrl(rel.archive_sha256_url);
+        if (relShaUrl) {
+          const a = createEl('a', '', '.sha256');
+          a.href = relShaUrl;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          relActions.appendChild(a);
+        }
         const relPageUrl = safeUrl(rel.release_url);
         if (relPageUrl) {
-          const a = createEl('a', '', 'Notes de version');
+          const a = createEl('a', '', 'Notes');
           a.href = relPageUrl;
           a.target = '_blank';
           a.rel = 'noopener noreferrer';
