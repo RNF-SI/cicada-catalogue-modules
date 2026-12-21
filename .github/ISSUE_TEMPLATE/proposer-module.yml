@@ -15,7 +15,7 @@ body:
     attributes:
       label: Dépôt GitHub du module
       description: Format OWNER/REPO (le dépôt doit être public).
-      placeholder: reseau-cen/cicada-module-exemple
+      placeholder: RNF-SI/cicada-module-exemple
     validations:
       required: true
 
@@ -37,7 +37,7 @@ body:
     attributes:
       label: Organisme mainteneur
       description: Nom de la structure qui assure la maintenance du module.
-      placeholder: Fédération des Conservatoires d'espaces naturels (FCEN)
+      placeholder: Réserves Naturelles de France (RNF-SI)
     validations:
       required: true
 
